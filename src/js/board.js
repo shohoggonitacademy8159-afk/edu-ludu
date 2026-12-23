@@ -94,14 +94,14 @@ export class Board {
       return `<g class="yard c-${COLORS[i].key} ${p ? '' : 'empty'}" data-y="${i}"><rect x="${x + 4}" y="${y + 4}" width="592" height="${YH - 8}" rx="26"/>
         ${alpona(x + 300, y + YH / 2)}
         <text class="yname" x="${x + 300}" y="${y + (tall ? 80 : 58)}" style="font-size:${tall ? 60 : 44}px">${p ? esc(p.name) : ''}</text><text class="ystat" x="${x + 300}" y="${y + YH - (tall ? 40 : 28)}" style="font-size:${tall ? 46 : 34}px"></text>
-        ${p ? p.tokens.map((_, t) => { const [a, b] = this.spot(i, t); return `<circle class="spot" cx="${a}" cy="${b}" r="${tall ? 66 : 50}"/>`; }).join('') : ''}
+        ${p ? p.tokens.map((_, t) => { const [a, b] = this.spot(i, t); return `<circle class="spot" cx="${a}" cy="${b}" r="${tall ? 74 : 55}"/>`; }).join('') : ''}
         <rect class="glow" x="${x + 14}" y="${y + 14}" width="572" height="${YH - 28}" rx="20"/></g>`;
     }).join('');
     const T = 6 * H, M = 7.5 * H, B = 9 * H;
     const goal = [`600,${T} 750,${M} 600,${B}`, `600,${T} 750,${M} 900,${T}`, `900,${T} 750,${M} 900,${B}`, `600,${B} 750,${M} 900,${B}`]
       .map((p, i) => `<polygon class="goal c-${COLORS[i].key}" points="${p}"/>`).join('');
     const toks = g.players.map((p, pi) => p.tokens.map((_, t) =>
-      `<g class="token c-${COLORS[p.color].key}" data-p="${pi}" data-t="${t}" aria-label="${COLORS[p.color].name} গুটি ${bn(t + 1)}"><circle class="hit" r="58"/><g class="body"><ellipse class="shade" cy="8" rx="35" ry="33"/><circle class="pulse" r="40"/><circle class="disc" r="35"/><g class="mark">${MARKS[COLORS[p.color].mark]}</g><text y="10">${bn(t + 1)}</text></g></g>`).join('')).join('');
+      `<g class="token c-${COLORS[p.color].key}" data-p="${pi}" data-t="${t}" aria-label="${COLORS[p.color].name} গুটি ${bn(t + 1)}"><circle class="hit" r="58"/><g class="body"><ellipse class="shade" cy="9" rx="44" ry="42"/><circle class="pulse" r="47"/><circle class="edge" r="43"/><circle class="disc" r="35"/><g class="mark" transform="scale(.98)">${MARKS[COLORS[p.color].mark]}</g><text y="11">${bn(t + 1)}</text></g></g>`).join('')).join('');
     this.inner.innerHTML = `<svg viewBox="-8 -8 1516 ${15 * H + 16}" aria-label="লুডু বোর্ড">${yards}${cells}${goal}<g class="tokens">${toks}</g></svg>`;
     this.el = {};
     this.inner.querySelectorAll('.token').forEach(e => { this.el[e.dataset.p + '-' + e.dataset.t] = e; });
@@ -124,7 +124,7 @@ export class Board {
     if (pos === YARD) return this.spot(color, t);
     if (pos === FINISH) { const x = [655, 750, 845, 750][color], y = [7.5, 6, 7.5, 9][color] * H + [0, 1, 0, -1][color] * (H >= 125 ? 70 : 55), v = color % 2 === 0; const o = (t - 1.5) * (H >= 125 ? 58 : 42); return v ? [x - 22 * (color ? -1 : 1), y + o] : [x + o, y - 22 * (color === 1 ? 1 : -1)]; }
     const [r, c] = pos <= LAST_TRACK ? TRACK_RC[globalIndex(color, pos)] : HOME_RC[color][pos - LAST_TRACK - 1];
-    return [c * 100 + 50, r * H + grow(63, .66)];
+    return [c * 100 + 50, r * H + grow(63, .76)];
   }
   place(pi, t, x, y, s = 1) { const e = this.el[pi + '-' + t]; e.style.transform = `translate(${x}px,${y}px) scale(${s})`; }
   /** Snap every token to the game state; tokens sharing a cell are fanned out. */
@@ -136,17 +136,25 @@ export class Board {
       else if (pos === FINISH) this.place(pi, t, x, y, H >= 125 ? .85 : .55);
       else (groups[x + ',' + y] = groups[x + ',' + y] || []).push([pi, t, x, y]);
     }));
+    // Fade the picture and tint the cell under a token, so the token is what the eye finds first.
+    this.inner.querySelectorAll('.cell.occ').forEach(e => e.classList.remove('occ'));
+    g.players.forEach(p => p.tokens.forEach(pos => {
+      const i = globalIndex(p.color, pos), h = pos - LAST_TRACK - 1;
+      const e = i !== null ? this.inner.querySelector(`.cell[data-i="${i}"]:not([data-h])`) : h >= 0 && h < 5 ? this.inner.querySelector(`.cell[data-h="${p.color}"][data-i="${h}"]`) : null;
+      if (e) e.classList.add('occ');
+    }));
     Object.values(groups).forEach(a => {
-      if (a.length === 1) return this.place(...a[0], H >= 125 ? 1.22 : 1);
+      if (a.length === 1) return this.place(...a[0], H >= 125 ? 1.36 : 1.14);
+      if (a.length === 2 && H >= 125) return a.forEach(([pi, t, x, y], i) => this.place(pi, t, x, y - grow(63, .76) + H * (i ? .74 : .27), 1.04));
       const per = a.length <= 4 ? 2 : a.length <= 9 ? 3 : 4, gap = 88 / per, rows = Math.ceil(a.length / per);
-      a.forEach(([pi, t, x, y], i) => this.place(pi, t, x + (i % per - (per - 1) / 2) * gap, y + (Math.floor(i / per) - (rows - 1) / 2) * Math.min(gap * 1.2, (H - 32) / rows), [0, 0, .7, .46, .36][per]));
+      a.forEach(([pi, t, x, y], i) => this.place(pi, t, x + (i % per - (per - 1) / 2) * gap, y + (Math.floor(i / per) - (rows - 1) / 2) * Math.min(gap * 1.2, (H - 32) / rows), [0, 0, .62, .42, .32][per] * (H >= 125 ? 1.1 : 1)));
     });
     g.players.forEach(p => {
       const e = this.inner.querySelector(`[data-y="${p.color}"] .ystat`);
       e.textContent = `স্টপ ${bn(p.stops)}   পাকা ${bn(p.tokens.filter(t => t === FINISH).length)}/${bn(p.tokens.length)}`;
     });
   }
-  turn(color) { this.on = color; this.inner.querySelectorAll('.yard').forEach(e => e.classList.toggle('on', +e.dataset.y === color)); }
+  turn(color) { this.on = color; this.inner.querySelectorAll('.yard').forEach(e => e.classList.toggle('on', +e.dataset.y === color)); this.inner.querySelectorAll('.token').forEach(e => e.classList.toggle('mine', e.classList.contains('c-' + COLORS[color].key))); }
   allow(pi, moves) {
     this.can = moves.length ? [pi, moves] : null;
     Object.values(this.el).forEach(e => { e.classList.remove('can'); e.removeAttribute('tabindex'); e.removeAttribute('role'); });
@@ -158,7 +166,7 @@ export class Board {
     e.style.transitionDuration = step + 'ms';
     for (let pos = res.from + 1; pos <= res.to; pos++) {
       const [x, y] = this.xy(color, pos, t);
-      this.place(pi, t, x, y, H >= 125 ? 1.36 : 1.12); this.follow(x, y); onStep();
+      this.place(pi, t, x, y, H >= 125 ? 1.5 : 1.25); this.follow(x, y); onStep();
       await sleep(step + 25);
     }
     e.style.transitionDuration = '';

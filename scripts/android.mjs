@@ -29,3 +29,29 @@ if (!theme.includes('android:windowBackground')) {
   theme = theme.replace('<item name="android:background">@null</item>', '<item name="android:background">@null</item>\n        <item name="android:windowBackground">@drawable/splash</item>');
   fs.writeFileSync(styles, theme);
 }
+
+// Keep the bars hidden during play (a swipe only peeks at them) and draw beside the camera cut-out.
+const { appId } = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+fs.writeFileSync(`android/app/src/main/java/${appId.replaceAll('.', '/')}/MainActivity.java`, `package ${appId};
+
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowManager;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams p = getWindow().getAttributes();
+            p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(p);
+        }
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+            .setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+}
+`);

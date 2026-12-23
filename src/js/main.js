@@ -48,6 +48,21 @@ function fullScreen(on) {
   } catch { /* not supported */ }
 }
 
+/* ---------- older Android WebView ---------- */
+const OLD = !(window.CSS && CSS.supports('width', 'min(1px, 2px)'));   // before version 79
+function oldBoardSize() {                                             // same sums as --b in styles.css
+  const w = innerWidth, h = innerHeight;
+  document.documentElement.style.setProperty('--bfix', Math.floor(w >= h ? Math.min(h - 16, w * .64) : Math.min(w, h - (h >= 760 ? 354 : 262))) + 'px');
+}
+function supportOldWebView() {
+  const t = document.createElement('div');
+  t.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute';
+  t.append(document.createElement('i'), document.createElement('i')); document.body.appendChild(t);
+  if (t.scrollHeight !== 1) document.documentElement.classList.add('nogap');
+  t.remove();
+  if (OLD) { document.documentElement.classList.add('oldview'); oldBoardSize(); addEventListener('resize', oldBoardSize); }
+}
+
 /* ---------- home ---------- */
 const DEFAULTS = { tokens: 4, rows: [
   { kind: 'human', name: 'খেলোয়াড় ১', level: 'a' }, { kind: 'off', name: 'খেলোয়াড় ২', level: 'a' },
@@ -131,7 +146,7 @@ function start(game) {
     board.setZoom(on, board.xy(p.color, p.tokens[t], t)); b.innerHTML = icon(on ? 'unzoom' : 'zoom'); b.setAttribute('aria-pressed', on);
     b.setAttribute('aria-label', on ? 'পুরো বোর্ড দেখাও' : 'বোর্ড বড় করো');
   };
-  $('#die').onclick = () => { unlock(); if (waiting) waiting({ roll: true }); };
+  $('#die').onclick = () => { unlock(); if (settings.full) fullScreen(true); if (waiting) waiting({ roll: true }); };
   $('#log').onclick = () => logSheet(G.log);
   $('#info').onclick = e => { const s = e.target.closest('[data-say]'); if (s) speak(s.dataset.say, s.dataset.lang); else if (shown && shown.letter) letterSheet(shown.letter, shown.pic); };
   $('#chips').onclick = e => { const b = e.target.closest('[data-t]'); if (b && waiting) waiting({ token: +b.dataset.t }); };
@@ -204,9 +219,9 @@ async function loop() {
     else {
       say('কোন গুটি চালবে?');
       repick = () => { board.allow(pi, moves); $('#chips').innerHTML = moves.map(m => `<button data-t="${m.token}"><i>${bn(m.token + 1)}</i>${place(p.color, m.to)}</button>`).join(''); };
-      repick();
+      $('#dock').classList.add('picking'); repick();
       let v; do { v = await wait(); if (!live()) return; } while (!v || !moves.some(m => m.token === v.token));
-      repick = () => {}; token = v.token; board.allow(pi, []); $('#chips').innerHTML = '';
+      repick = () => {}; $('#dock').classList.remove('picking'); token = v.token; board.allow(pi, []); $('#chips').innerHTML = '';
     }
 
     const res = E.applyMove(G, token), info = cellInfo(p.color, res.to);
@@ -279,5 +294,7 @@ document.addEventListener('keydown', e => {
   if (n) waiting({ token: n - 1 });
 });
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(ART).map(([k, v]) => `<symbol id="art-${k}" viewBox="0 0 32 32">${v}</symbol>`).join('')}</svg>`);
-initSpeech(); apply(); home();
+supportOldWebView(); initSpeech(); apply(); home();
+// Android may bring the bars back while the app is in the background.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && G && settings.full) fullScreen(true); });
 startUpdates(() => !G && !anyOpen(), () => { if (!bigUpdate) { bigUpdate = true; if (!G && !anyOpen()) home(); } });

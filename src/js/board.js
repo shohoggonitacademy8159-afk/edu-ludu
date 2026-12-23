@@ -29,8 +29,12 @@ const star = (cx, cy, R, r) => Array.from({ length: 10 }, (_, i) => {
   const a = Math.PI * i / 5 - Math.PI / 2, q = i % 2 ? r : R;
   return `${(cx + q * Math.cos(a)).toFixed(1)},${(cy + q * Math.sin(a)).toFixed(1)}`;
 }).join(' ');
-export const MARKS = {
-  circle: '<circle r="20"/>', triangle: '<path d="M0-25L24 17H-24z"/>', square: '<rect x="-18" y="-18" width="36" height="36" rx="4"/>', diamond: '<path d="M0-25L25 0 0 25-25 0z"/>',
+// Each team's token has its own outline as well as its own colour. `at` is the baseline of its number.
+export const SHAPES = {
+  circle: { d: 'M-35 0a35 35 0 1 0 70 0a35 35 0 1 0-70 0z', at: 13 },
+  triangle: { d: 'M0-43L42 31H-42z', at: 21 },
+  square: { d: 'M-31-31h62v62h-62z', at: 13 },
+  diamond: { d: 'M0-45L45 0 0 45-45 0z', at: 13 },
 };
 // Alpona: the white rice-paste floor pattern drawn at Bengali festivals, here used for each yard.
 function alpona(cx, cy) {
@@ -100,8 +104,9 @@ export class Board {
     const T = 6 * H, M = 7.5 * H, B = 9 * H;
     const goal = [`600,${T} 750,${M} 600,${B}`, `600,${T} 750,${M} 900,${T}`, `900,${T} 750,${M} 900,${B}`, `600,${B} 750,${M} 900,${B}`]
       .map((p, i) => `<polygon class="goal c-${COLORS[i].key}" points="${p}"/>`).join('');
+    const shape = p => SHAPES[COLORS[p.color].mark];
     const toks = g.players.map((p, pi) => p.tokens.map((_, t) =>
-      `<g class="token c-${COLORS[p.color].key}" data-p="${pi}" data-t="${t}" aria-label="${COLORS[p.color].name} গুটি ${bn(t + 1)}"><circle class="hit" r="58"/><g class="body"><ellipse class="shade" cy="9" rx="44" ry="42"/><circle class="pulse" r="47"/><circle class="edge" r="43"/><circle class="disc" r="35"/><g class="mark" transform="scale(.98)">${MARKS[COLORS[p.color].mark]}</g><text y="11">${bn(t + 1)}</text></g></g>`).join('')).join('');
+      `<g class="token c-${COLORS[p.color].key}" data-p="${pi}" data-t="${t}" aria-label="${COLORS[p.color].name} গুটি ${bn(t + 1)}"><circle class="hit" r="58"/><g class="body"><path class="shade" transform="translate(0 7)" d="${shape(p).d}"/><path class="pulse" d="${shape(p).d}"/><path class="edge out" d="${shape(p).d}"/><path class="edge" d="${shape(p).d}"/><path class="disc" d="${shape(p).d}"/><text y="${shape(p).at}">${bn(t + 1)}</text></g></g>`).join('')).join('');
     this.inner.innerHTML = `<svg viewBox="-8 -8 1516 ${15 * H + 16}" aria-label="লুডু বোর্ড">${yards}${cells}${goal}<g class="tokens">${toks}</g></svg>`;
     this.el = {};
     this.inner.querySelectorAll('.token').forEach(e => { this.el[e.dataset.p + '-' + e.dataset.t] = e; });
@@ -154,7 +159,7 @@ export class Board {
       e.textContent = `স্টপ ${bn(p.stops)}   পাকা ${bn(p.tokens.filter(t => t === FINISH).length)}/${bn(p.tokens.length)}`;
     });
   }
-  turn(color) { this.on = color; this.inner.querySelectorAll('.yard').forEach(e => e.classList.toggle('on', +e.dataset.y === color)); this.inner.querySelectorAll('.token').forEach(e => e.classList.toggle('mine', e.classList.contains('c-' + COLORS[color].key))); }
+  turn(color) { this.on = color; this.inner.querySelectorAll('.yard').forEach(e => e.classList.toggle('on', +e.dataset.y === color)); }
   allow(pi, moves) {
     this.can = moves.length ? [pi, moves] : null;
     Object.values(this.el).forEach(e => { e.classList.remove('can'); e.removeAttribute('tabindex'); e.removeAttribute('role'); });

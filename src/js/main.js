@@ -5,7 +5,7 @@ import { chooseMove } from './ai.js';
 import { store, settings, saveSettings, progressOf, saveProgress } from './store.js';
 import { play, unlock } from './audio.js';
 import { initSpeech, speak } from './speech.js';
-import { Board, cellInfo, MARKS } from './board.js';
+import { Board, cellInfo, SHAPES } from './board.js';
 import { startUpdates, APK } from './update.js';
 import { nextCard, showCard, accuracy } from './learn.js';
 import { SETS, ART, art, num, numberWord, board as chosen, SILENT, entry, pair, tag, ipa, lang, sayText } from './letterset.js';
@@ -13,7 +13,7 @@ import { sheet, anyOpen, letterSheet, guideSheet, progressSheet, rulesSheet, set
 
 let bigUpdate = false, G = null, board = null, runId = 0, waiting = null, shown = null;
 const app = $('#app');
-const mark = c => `<svg class="mk c-${COLORS[c].key}" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="38"/><g>${MARKS[COLORS[c].mark]}</g></svg>`;
+const mark = c => `<svg class="mk c-${COLORS[c].key}" viewBox="-54 -54 108 108" aria-hidden="true"><path d="${SHAPES[COLORS[c].mark].d}"/></svg>`;
 const human = p => p.kind === 'human';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pace = ms => settings.speed === 'fast' ? ms * .5 : ms;

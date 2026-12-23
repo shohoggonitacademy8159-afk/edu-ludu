@@ -1,0 +1,33 @@
+{
+  "name": "edu-ludo",
+  "version": "1.0.0",
+  "description": "Offline educational Ludo for Bengali-speaking students",
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "build": "node scripts/build.mjs",
+    "android:prepare": "node scripts/build.mjs --app && node scripts/android.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@fontsource-variable/baloo-da-2": "^5.3.1",
+    "@fontsource-variable/noto-sans-bengali": "^5.3.1",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capgo/capacitor-updater": "^9.1.8"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "updates": {
+    "repo": "shohoggonitacademy8159-afk/edu-ludu",
+    "nativeVersion": 1
+  }
+}

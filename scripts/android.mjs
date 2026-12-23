@@ -1,0 +1,23 @@
+// Creates the Android project on first run, then copies the latest build into it.
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+const run = c => execSync(c, { stdio: 'inherit' });
+if (!fs.existsSync('android')) run('npx cap add android'); else run('npx cap sync android');
+
+// App icon and launch screen. Vector files, so the default PNG versions are removed.
+const res = 'android/app/src/main/res/';
+for (const d of fs.readdirSync(res)) {
+  if (/^mipmap-\w*dpi$/.test(d)) fs.rmSync(res + d, { recursive: true });
+  else if (/^drawable/.test(d)) fs.rmSync(`${res}${d}/splash.png`, { force: true });
+}
+fs.cpSync('assets/android', res, { recursive: true });
+console.log('Ludo icon added');
+
+// Version: <nativeVersion>.0.<build>. The first number changes only when a new APK must be installed.
+const { updates } = JSON.parse(fs.readFileSync('package.json', 'utf8')), build = +(process.env.BUILD || 1);
+const gradle = 'android/app/build.gradle';
+fs.writeFileSync(gradle, fs.readFileSync(gradle, 'utf8')
+  .replace(/versionCode \d+/, `versionCode ${build}`)
+  .replace(/versionName "[^"]*"/, `versionName "${updates.nativeVersion}.0.${build}"`)
+  .replace('minifyEnabled true', 'minifyEnabled false'));
+console.log(`Version ${updates.nativeVersion}.0.${build}`);

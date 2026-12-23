@@ -1,0 +1,17 @@
+{
+  "appId": "com.shohoggonitacademy.eduludo",
+  "appName": "শিক্ষামূলক লুডু",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#1d4a41"
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": "off",
+      "updateUrl": "",
+      "statsUrl": "",
+      "channelUrl": "",
+      "appReadyTimeout": 15000
+    }
+  }
+}

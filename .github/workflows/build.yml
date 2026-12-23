@@ -1,13 +1,22 @@
 name: Build APK
-on: [push, workflow_dispatch]
-env:
-  APP_ID: com.shohoggonitacademy.eduludo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      BUILD: ${{ github.run_number }}
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q "$(ls *.zip | head -1)"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -15,15 +24,20 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: |
-          cd edu-ludo
-          sed -i "s/com.example.eduludo/$APP_ID/" capacitor.config.json
-          npm ci
-          npm run android:prepare
-          cd android
+      - run: npm ci
+      - run: npm test
+      - run: npm run android:prepare
+      - name: Signing key
+        run: bash scripts/ci-key.sh
+      - name: Build APK
+        working-directory: android
+        run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: edu-ludo-apk
-          path: edu-ludo/android/app/build/outputs/apk/debug/app-debug.apk
+          pass=$(cat "$RUNNER_TEMP/key/pass.txt")
+          ./gradlew assembleRelease \
+            "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/key/ludo.jks" \
+            "-Pandroid.injected.signing.store.password=$pass" \
+            "-Pandroid.injected.signing.key.alias=ludo" \
+            "-Pandroid.injected.signing.key.password=$pass"
+      - name: Publish
+        run: bash scripts/ci-publish.sh

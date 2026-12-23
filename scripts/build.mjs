@@ -5,6 +5,8 @@ import fs from 'node:fs';
 const app = process.argv.includes('--app'), pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const BUILD = app ? +(process.env.BUILD || 1) : 0, repo = pkg.updates.repo;
 const define = {
+  __LOGO__: JSON.stringify('data:image/webp;base64,' + fs.readFileSync('assets/ongkobari.webp').toString('base64')),
+  __MAKER_APP__: JSON.stringify(pkg.ongkobari.appUrl),   // empty: the download button stays hidden
   __BUILD__: String(BUILD),
   __FEED__: JSON.stringify(app ? `https://raw.githubusercontent.com/${repo}/live/` : ''),
   __APK__: JSON.stringify(`https://github.com/${repo}/releases/download/app/edu-ludo.apk`),

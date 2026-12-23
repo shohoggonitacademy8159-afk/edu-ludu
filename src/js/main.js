@@ -72,7 +72,9 @@ function home() {
       <label class="row"><span>প্রত্যেকের গুটি</span><select name="t"><option value="4" ${s.tokens === 4 ? 'selected' : ''}>৪টি (পুরো খেলা)</option><option value="2" ${s.tokens === 2 ? 'selected' : ''}>২টি (ছোট খেলা)</option></select></label>
       <label class="row"><span>শেখার স্টপে প্রশ্ন</span><input type="checkbox" role="switch" name="q" ${settings.question ? 'checked' : ''}></label>
       <p class="err" role="alert"></p><button class="primary">খেলা শুরু করো</button></form>
-    <nav class="links"><button data-go="guide">বর্ণের অভিধান</button><button data-go="prog">অগ্রগতি</button><button data-go="rules">নিয়ম</button><button data-go="set">সেটিংস</button></nav></main>`;
+    <nav class="links"><button data-go="guide">বর্ণের অভিধান</button><button data-go="prog">অগ্রগতি</button><button data-go="rules">নিয়ম</button><button data-go="set">সেটিংস</button></nav>
+    <footer class="maker"><img src="${__LOGO__}" alt="অংকবাড়ি+ লোগো" width="84" height="84"><div><b>অংকবাড়ির তৈরি</b><span>গণিত শেখার নতুন ঠিকানা</span></div>
+      ${__MAKER_APP__ ? `<a href="${__MAKER_APP__}" target="_blank" rel="noopener">অংকবাড়ি অ্যাপ নামাও</a>` : ''}</footer></main>`;
   const f = $('.setup');
   const read = () => ({ tokens: +f.t.value, rows: [...f.querySelectorAll('.prow')].map((r, i) => ({ name: $('[name=n]', r).value.trim() || DEFAULTS.rows[i].name, kind: $('[name=k]', r).value, level: $('[name=l]', r).value })) });
   const paint = () => f.querySelectorAll('.prow').forEach(r => { const k = $('[name=k]', r).value; r.classList.toggle('off', k === 'off'); r.classList.toggle('bot', k === 'easy' || k === 'smart'); });

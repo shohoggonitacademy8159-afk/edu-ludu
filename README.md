@@ -38,6 +38,10 @@ tests/                automated checks
 
 `main.js` is the only module that knows about all the others. `engine.js` knows about none, so the rules can be tested alone or ported to Dart if you move to Flutter.
 
+## Ongkobari credit
+
+The start screen credits Ongkobari. Put the Ongkobari app's download address in `ongkobari.appUrl` in `package.json` to show its download button.
+
 ## Editing the lessons
 
 Add an object to `src/data/stops.json`, then run `npm test` and `npm run build`.

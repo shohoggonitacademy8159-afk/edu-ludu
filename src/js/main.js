@@ -19,7 +19,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pace = ms => settings.speed === 'fast' ? ms * .5 : ms;
 
 /* ---------- settings ---------- */
-let nikosh = null, drawn = null, repick = () => {};
+let refit = () => {}, nikosh = null, drawn = null, repick = () => {};
 function hasNikosh() { // compare text width against a fallback to see whether the font exists
   if (nikosh !== null) return nikosh;
   const c = document.createElement('canvas').getContext('2d'), w = f => { c.font = `40px ${f}`; return c.measureText('শিক্ষামূলক লুডু').width; };
@@ -31,7 +31,7 @@ function apply(root) {
   const n = root && root.querySelector && $('.nikosh-note', root);
   if (n) n.textContent = settings.font === 'nikosh' && !hasNikosh() ? 'এই ডিভাইসে Nikosh নেই, তাই Noto দেখাচ্ছে' : '';
   if (board && G && $('#board')) {
-    if (drawn !== settings.set) { drawn = settings.set; board.draw(G); board.turn(E.current(G).color); showInfo(null); repick(); }
+    if (drawn !== settings.set) { drawn = settings.set; board.draw(G); showInfo(null); repick(); }
     board.fit(); if (document.fonts) document.fonts.ready.then(() => board.fit());
   }
   const b = $('#mute'); if (b) { b.innerHTML = icon(settings.sound ? 'sound' : 'mute'); b.setAttribute('aria-label', settings.sound ? 'শব্দ বন্ধ করো' : 'শব্দ চালু করো'); }
@@ -50,9 +50,9 @@ function fullScreen(on) {
 
 /* ---------- older Android WebView ---------- */
 const OLD = !(window.CSS && CSS.supports('width', 'min(1px, 2px)'));   // before version 79
-function oldBoardSize() {                                             // same sums as --b in styles.css
+function oldBoardSize() {                                             // landscape only; same sum as --b in styles.css
   const w = innerWidth, h = innerHeight;
-  document.documentElement.style.setProperty('--bfix', Math.floor(w >= h ? Math.min(h - 16, w * .64) : Math.min(w, h - (h >= 760 ? 354 : 262))) + 'px');
+  document.documentElement.style.setProperty('--bfix', Math.floor(Math.min(h - 16, w * .64)) + 'px');
 }
 function supportOldWebView() {
   const t = document.createElement('div');
@@ -136,7 +136,7 @@ function start(game) {
     <button class="log" id="log" aria-label="সব দান দেখো">${icon('list')}<span></span></button><ol class="loglist side"></ol>
     <div id="toast" aria-live="polite"></div></main>`;
   board = new Board($('#board'), { onCell: showInfo, onToken: t => waiting && waiting({ token: t }) });
-  drawn = settings.set; board.draw(G); apply(); showInfo(null); paintLog();
+  drawn = settings.set; board.draw(G); refit = () => { clearTimeout(refit.t); refit.t = setTimeout(() => { if (G && $('#board')) board.resize(G); }, 60); }; apply(); showInfo(null); paintLog();
   $('#quit').onclick = home;
   $('#guide').onclick = () => guideSheet(metAll());
   $('#set').onclick = () => { let was = settings.full; settingsSheet(r => { if (was !== settings.full) fullScreen(was = settings.full); apply(r); }); };
@@ -294,7 +294,7 @@ document.addEventListener('keydown', e => {
   if (n) waiting({ token: n - 1 });
 });
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(ART).map(([k, v]) => `<symbol id="art-${k}" viewBox="0 0 32 32">${v}</symbol>`).join('')}</svg>`);
-supportOldWebView(); initSpeech(); apply(); home();
+addEventListener('resize', () => refit()); supportOldWebView(); initSpeech(); apply(); home();
 // Android may bring the bars back while the app is in the background.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G && settings.full) fullScreen(true); });
 startUpdates(() => !G && !anyOpen(), () => { if (!bigUpdate) { bigUpdate = true; if (!G && !anyOpen()) home(); } });

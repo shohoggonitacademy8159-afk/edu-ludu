@@ -26,8 +26,10 @@ console.log(`Version ${updates.nativeVersion}.0.${build}`);
 const styles = res + 'values/styles.xml';
 let theme = fs.readFileSync(styles, 'utf8');
 if (!theme.includes('android:windowBackground')) {
-  theme = theme.replace('<item name="android:background">@null</item>', '<item name="android:background">@null</item>\n        <item name="android:windowBackground">@drawable/splash</item>');
+  theme = theme.replace('<item name="android:background">@null</item>', '<item name="android:background">@null</item>\n        <item name="android:windowBackground">@color/ludo_green</item>');
   fs.writeFileSync(styles, theme);
+  // Must be a colour, not a drawable: Capacitor reads it as one to paint beside the camera cut-out.
+  fs.writeFileSync(res + 'values/ludo_colors.xml', '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ludo_green">#1d4a41</color>\n</resources>\n');
 }
 
 // Keep the bars hidden during play (a swipe only peeks at them) and draw beside the camera cut-out.

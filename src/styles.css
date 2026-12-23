@@ -34,18 +34,18 @@ h1,h2,h3{font-family:var(--display);line-height:1.3;font-weight:700}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.links button{min-height:48px;border:1.5px solid #5d8a7e;border-radius:14px;color:var(--chalk);font-weight:600}
 .maker{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:20px;color:var(--chalk)}.maker img{border-radius:19%;flex:none}.maker div{flex:1;min-width:150px}.maker b{display:block;font:700 1.25rem/1.4 var(--display)}.maker span{color:#cfe0da;font-size:.95rem}.maker a{flex:1 0 100%;display:grid;place-items:center;min-height:50px;border-radius:14px;background:#ffd45c;color:#33270a;font:700 1.1rem/1.3 var(--display);text-decoration:none}
 /* game: phone portrait */
-.game{--b:min(100vw,100vh - 262px);--b:min(100vw,100dvh - 262px);height:100vh;height:100dvh;max-width:640px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:0 0 4px;padding:env(safe-area-inset-top) 0 max(4px,env(safe-area-inset-bottom));overflow:hidden}.game>.info,.game>.dock,.game>.log{margin:0 4px}
+.game{height:100vh;height:100dvh;max-width:640px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:0 0 4px;padding:env(safe-area-inset-top) 0 max(4px,env(safe-area-inset-bottom));overflow:hidden}.game>.info,.game>.dock,.game>.log{margin:0 4px}
 .bar{display:flex;align-items:center;color:var(--chalk)}.bar h1{flex:1;font-size:1.1rem;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board{width:var(--bfix,var(--b));height:var(--bfix,var(--b));margin:auto;overflow:hidden;border-radius:6px;background:var(--paper);flex:none}.board.zoomed{overflow:auto}.board.zoomed .board-inner{width:210%;height:210%}
 .board-inner{width:100%;height:100%}.board svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .cell{cursor:pointer}.cell rect{fill:#fff;stroke:#a9bcb5;stroke-width:2.5}.cell text{text-anchor:middle;font-family:var(--display),"Ludo IPA";fill:var(--ink);pointer-events:none}.cell:hover rect{fill:#fff6d6}
-.num{font-size:27px;font-weight:700}.let{font-weight:700}.cell .num{fill:#36524a}
+.num{font-weight:700}.let{font-weight:700}.cell .num{fill:#36524a}
 .stop rect{fill:#ffefbd}.star{fill:#ffd45c;stroke:none}
 .start rect,.home.cell rect{fill:var(--c)}.start text,.home.cell text,.start .num,.home.cell .num{fill:var(--on)}.start .star{fill:none;stroke:var(--on);stroke-width:3;opacity:.35}.start:hover rect,.home.cell:hover rect{fill:var(--deep)}.c-yellow.cell:hover rect{fill:#ffd45c}
-[data-cells=num] .let,[data-cells=let] .num{display:none}[data-cells=num] .num{font-size:30px;transform:translateY(5px)}[data-cells=let] .let{transform:translateY(-8px)}
+[data-cells=num] .let,[data-cells=let] .num{display:none}
 /* picture and number boards */
-.cell.pic .in{fill:#fff;stroke:none}.cell.pic .over{font-size:38px;font-weight:800;fill:var(--ink);stroke:#fff;stroke-width:6;stroke-linejoin:round;paint-order:stroke}.pic.stop .in{fill:#ffefbd}.cell.pic.stop .over{stroke:#ffefbd}.pic .star,.pic.start .star{fill:#ffc21a;stroke:#8a5f00;stroke-width:2;opacity:1}
-.cell .art{pointer-events:none}.digit .big{font-size:54px;font-weight:700}
+.cell.pic .in{fill:#fff;stroke:none}.cell.pic .over{font-weight:800;fill:var(--ink);stroke:#fff;stroke-width:6;stroke-linejoin:round;paint-order:stroke}.pic.stop .in{fill:#ffefbd}.cell.pic.stop .over{stroke:#ffefbd}.pic .star,.pic.start .star{fill:#ffc21a;stroke:#8a5f00;stroke-width:2;opacity:1}
+.cell .art{pointer-events:none}.digit .big{font-weight:700}
 .info .art{width:42px;height:42px;flex:none;background:#fff;border-radius:10px;padding:3px}.pw{min-width:0;line-height:1.25}.pw strong{display:block;font-size:1.05rem}.pw small{color:#d9e7e2;white-space:nowrap}.grow{flex:1}.pos .ltr{font-size:1.9rem}
 .photo{display:flex;align-items:center;gap:16px;margin-bottom:10px}.photo .art{width:110px;height:110px;flex:none}.photo p{flex:1}.photo strong{display:block;font:800 1.7rem/1.4 var(--display)}.photo small{display:block;color:var(--soft)}
 .yard>rect:first-child{fill:var(--c)}.yard.empty{opacity:.35}.alpona *{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}.alpona{opacity:.55}.alpona .dot{fill:#fff;stroke:none}.c-yellow .alpona{opacity:.95}
@@ -67,8 +67,14 @@ h1,h2,h3{font-family:var(--display);line-height:1.3;font-weight:700}
 .log{display:flex;align-items:center;gap:8px;color:#d9e7e2;height:32px;flex:none;text-align:left;padding:0 8px;font-size:.85rem}.log .ic{width:18px;height:18px;flex:none}.log span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .loglist{list-style:none;padding:0;font-size:.9rem}.loglist li{border-left:5px solid var(--c);padding:3px 10px;margin:5px 0}.loglist.side{display:none}
 #toast{position:fixed;left:8px;right:8px;bottom:158px;max-width:520px;margin:auto;background:#ffd45c;color:#33270a;border-radius:14px;padding:10px 12px;display:none;gap:10px;align-items:center;z-index:3;box-shadow:0 4px 0 #b98600}#toast.on{display:flex}#toast div{flex:1}#toast b{display:block;font-family:var(--display)}#toast span{font-size:.88rem;line-height:1.4;display:block}#toast button{background:#33270a;color:#fff;border-radius:10px;min-height:44px;padding:4px 12px;font-weight:600;flex:none}
-/* tall phones: use the spare height for a bigger dice and larger text */
-@media (max-aspect-ratio:1/1) and (min-height:760px){.game{--b:min(100vw,100vh - 354px);--b:min(100vw,100dvh - 354px)}.info{height:70px}.ltr{font-size:2.1rem}.snd i{font-size:1.1rem}.dock{height:176px}#die{width:104px}#die svg{width:96px;height:96px}.say-turn h2{font-size:1.3rem}.say-turn .mk{width:28px;height:28px}#msg{font-size:1.02rem}#chips button{height:56px;font-size:1rem;display:grid;grid-template-columns:22px 1fr;column-gap:8px;align-content:center;row-gap:5px;text-align:left}#chips i{grid-row:1/3;align-self:center;text-align:center}#chips b{margin:0;font-size:1.1rem}#toast{bottom:240px}}
+/* upright phone or tablet: the board takes the whole screen, dice in the bottom right corner */
+@media (max-aspect-ratio:1/1){.game{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-rows:42px minmax(0,1fr) 26px 54px;gap:3px 6px}
+.bar{grid-row:1;grid-column:1/3;height:42px}.bar h1{visibility:hidden}.board{grid-row:2;grid-column:1/3;width:100%;height:100%;min-height:0;margin:0;border-radius:0;background:none}
+.game>.log{grid-row:1;grid-column:1/3;z-index:1;margin:0 180px 0 44px;height:42px;padding:0 4px}.log .ic{display:none}.log span{white-space:normal;font-size:.74rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.game>.info{grid-row:4;grid-column:1;height:54px;margin:0 0 0 4px}
+.dock{display:contents}.say-turn{grid-row:3/5;grid-column:1;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:26px 54px;gap:3px 8px;margin-left:4px;color:var(--chalk);pointer-events:none}.say-turn h2{font-size:1.05rem}#msg{color:#cfe0da;font-size:.88rem;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chips{grid-row:2;grid-column:1/3;display:flex;gap:4px;margin:0;pointer-events:auto}#chips:not(:empty){margin:0;background:var(--slate);z-index:1}#chips button{flex:1 1 0;min-width:0;height:54px;padding:2px;color:var(--ink);background:var(--chalk);display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:3px 5px;font-size:.78rem}#chips i{grid-row:1;width:19px;height:19px;line-height:20px}#chips b{grid-column:1/3;margin:0;text-align:center;font-size:.98rem}
+#die{grid-row:3/5;grid-column:2;width:88px;align-self:center;color:var(--chalk)}#die svg{width:66px;height:66px}#die rect{stroke:#fff;stroke-width:4}#dieval{font-size:.9rem;line-height:1.1}#toast{bottom:92px}}
 /* landscape and desktop: board beside panel */
 @media (min-aspect-ratio:1/1){.game{--b:calc(100vh - 16px);--b:min(calc(100dvh - 16px),64vw);max-width:1240px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:8px 16px;padding:8px;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));align-items:start}
 .board{grid-column:1;grid-row:1/5;margin:auto 0}.bar,.info,.dock,.log,.loglist.side{grid-column:2}#toast{left:auto;right:16px;bottom:16px}}
@@ -88,8 +94,7 @@ h1,h2,h3{font-family:var(--display);line-height:1.3;font-weight:700}
 .scroll{overflow-x:auto;margin-bottom:14px}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}thead th{font-size:.82rem;color:var(--soft);font-weight:600}tbody th .mk{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.info{gap:6px;padding-left:10px}.open{gap:7px}.snd{gap:3px}.snd .ipa{font-size:.86em;color:var(--soft)}.snd i{padding:1px 5px;font-size:.92rem}.info .iconbtn{width:40px}}
-@media (max-width:380px) and (max-height:759px){#chips button{font-size:.78rem;gap:4px;padding:0 4px}}
 /* Android WebView before version 84 ignores gap in flex boxes */
-.nogap .dock>*+*,.nogap .info>*+*,.nogap .open>*+*,.nogap .sounds li>*+*,.nogap .row>*+*,.nogap .log>*+*,.nogap .maker>div,.nogap .photo>*+*,.nogap #toast>*+*,.nogap .read>*+*{margin-left:10px}.nogap .snd>*+*,.nogap .say-turn h2>*+*,.nogap .tags>*+*{margin-left:6px}.nogap .game>*+*{margin-top:6px}.nogap .maker a{margin-top:12px}
+.nogap .dock>*+*,.nogap .info>*+*,.nogap .open>*+*,.nogap .sounds li>*+*,.nogap .row>*+*,.nogap .log>*+*,.nogap .maker>div,.nogap .photo>*+*,.nogap #toast>*+*,.nogap .read>*+*{margin-left:10px}.nogap .snd>*+*,.nogap .say-turn h2>*+*,.nogap .tags>*+*{margin-left:6px}.nogap .maker a{margin-top:12px}
 .oldview .home{padding:18px 16px 28px}.oldview .game{padding:0 0 4px}.oldview .sheet-in{padding:14px 18px 18px}
 @media (min-aspect-ratio:1/1){.oldview .game{padding:8px}}

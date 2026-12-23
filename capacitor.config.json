@@ -12,6 +12,9 @@
       "statsUrl": "",
       "channelUrl": "",
       "appReadyTimeout": 15000
+    },
+    "SystemBars": {
+      "style": "DARK"
     }
   }
 }

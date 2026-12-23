@@ -21,3 +21,11 @@ fs.writeFileSync(gradle, fs.readFileSync(gradle, 'utf8')
   .replace(/versionName "[^"]*"/, `versionName "${updates.nativeVersion}.0.${build}"`)
   .replace('minifyEnabled true', 'minifyEnabled false'));
 console.log(`Version ${updates.nativeVersion}.0.${build}`);
+
+// Green behind the status and navigation bars, matching the app.
+const styles = res + 'values/styles.xml';
+let theme = fs.readFileSync(styles, 'utf8');
+if (!theme.includes('android:windowBackground')) {
+  theme = theme.replace('<item name="android:background">@null</item>', '<item name="android:background">@null</item>\n        <item name="android:windowBackground">@drawable/splash</item>');
+  fs.writeFileSync(styles, theme);
+}
